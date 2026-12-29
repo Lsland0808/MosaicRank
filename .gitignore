@@ -1,0 +1,17 @@
+.venv/
+*.pyc
+__pycache__/
+.pytest_cache/
+.DS_Store
+.env*
+data/
+datasets/
+runs/
+models/
+!baselines/e1/models/
+baselines/src/
+baselines/config/
+*.lock
+*.pt
+*.safetensors
+*.parquet

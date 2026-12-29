@@ -1,0 +1,351 @@
+diff --git a/baselines/src/dataset_factory.py b/baselines/src/dataset_factory.py
+index 7ed8eaf..70a1df9 100644
+--- a/baselines/src/dataset_factory.py
++++ b/baselines/src/dataset_factory.py
+@@ -9 +9 @@ from transformers import AutoTokenizer, AutoProcessor
+-from datasets import load_dataset
++from local_qilin import load_qilin, text_vector, qilin_image_path
+@@ -54,2 +54,2 @@ class DenseRetrievalTrainingDataProcessor:
+-        self.corpus = load_dataset("THUIR/Qilin", 'notes')['train']
+-        self.dataset = load_dataset("THUIR/Qilin", self.train_data_key)['train']
++        self.corpus = load_qilin(self.data_path, 'notes')
++        self.dataset = load_qilin(self.data_path, self.train_data_key)
+@@ -88 +88 @@ class DenseRetrievalTrainingDataProcessor:
+-            negatives = [impression_result['note_idx'] for impression_result in impression_result_details if impression_result['click'] != 0]
++            negatives = [impression_result['note_idx'] for impression_result in impression_result_details if impression_result['click'] == 0]
+@@ -161,2 +161,2 @@ class DenseRetrievalRerankingTestDataProcessor:
+-        self.corpus = load_dataset("THUIR/Qilin", 'notes')['train']
+-        data = load_dataset("THUIR/Qilin", self.test_data_key)['train']
++        self.corpus = load_qilin(self.data_path, 'notes')
++        data = load_qilin(self.data_path, self.test_data_key)
+@@ -180 +180,2 @@ class DenseRetrievalRerankingTestDataProcessor:
+-        batch = [batch]
++        if isinstance(batch, dict):
++            batch = [batch]
+@@ -271,2 +272,2 @@ class NoteDataProcessor:
+-        dataset = load_dataset("THUIR/Qilin", 'notes')['train'].shard(num_shards=self.num_processes, index=self.local_rank, contiguous=True)
+-        self.corpus = load_dataset("THUIR/Qilin", 'notes')['train']
++        dataset = load_qilin(self.data_path, 'notes').shard(num_shards=self.num_processes, index=self.local_rank, contiguous=True)
++        self.corpus = load_qilin(self.data_path, 'notes')
+@@ -353 +354 @@ class QueryDataProcessor:
+-        dataset = load_dataset("THUIR/Qilin", 'search_test')['train'].shard(num_shards=self.num_processes, index=self.local_rank, contiguous=True)
++        dataset = load_qilin(self.data_path, 'search_test').shard(num_shards=self.num_processes, index=self.local_rank, contiguous=True)
+@@ -413,0 +415 @@ class DCNTrainingDataProcessor:
++        self.embedding_split = getattr(self, "test_data_key", self.train_data_key)
+@@ -428,3 +430,9 @@ class DCNTrainingDataProcessor:
+-        self.corpus = load_dataset("THUIR/Qilin", 'notes')['train']
+-        self.dataset = load_dataset("THUIR/Qilin", self.train_data_key)['train']
+-        self.user_features = load_dataset("THUIR/Qilin", 'user_feat')['train']
++        self.corpus = load_qilin(self.data_path, 'notes')
++        self.dataset = load_qilin(self.data_path, self.train_data_key)
++        self.user_features = load_qilin(self.data_path, 'user_feat')
++
++    def get_note_embedding(self, note_idx):
++        return text_vector('notes', note_idx, self.get_note_content(note_idx))
++
++    def get_question_embedding(self, item):
++        return text_vector(self.embedding_split, item['_qilin_row'], item['query'])
+@@ -512 +520 @@ class DCNTrainingDataProcessor:
+-                query_features['question_embedding'].append(item['question_embedding'])
++                query_features['question_embedding'].append(self.get_question_embedding(item))
+@@ -531 +539 @@ class DCNTrainingDataProcessor:
+-                note_features['note_embedding'].append(self.corpus[pos_idx]['note_embedding'])
++                note_features['note_embedding'].append(self.get_note_embedding(pos_idx))
+@@ -545 +553 @@ class DCNTrainingDataProcessor:
+-                    query_features['question_embedding'].append(item['question_embedding'])
++                    query_features['question_embedding'].append(self.get_question_embedding(item))
+@@ -555 +563 @@ class DCNTrainingDataProcessor:
+-                    note_features['note_embedding'].append(self.corpus[neg_idx]['note_embedding'])
++                    note_features['note_embedding'].append(self.get_note_embedding(neg_idx))
+@@ -630,2 +638,2 @@ class CrossEncoderTrainingDataProcessor:
+-        self.corpus = load_dataset("THUIR/Qilin", 'notes')['train']
+-        self.dataset = load_dataset("THUIR/Qilin", self.train_data_key)['train']
++        self.corpus = load_qilin(self.data_path, 'notes')
++        self.dataset = load_qilin(self.data_path, self.train_data_key)
+@@ -720,3 +728,3 @@ class DCNTestDataProcessor(DCNTrainingDataProcessor):
+-        self.corpus = load_dataset("THUIR/Qilin", 'notes')['train']
+-        self.user_features = load_dataset("THUIR/Qilin", 'user_feat')['train']
+-        data = load_dataset("THUIR/Qilin", self.test_data_key)['train']
++        self.corpus = load_qilin(self.data_path, 'notes')
++        self.user_features = load_qilin(self.data_path, 'user_feat')
++        data = load_qilin(self.data_path, self.test_data_key)
+@@ -761 +769 @@ class DCNTestDataProcessor(DCNTrainingDataProcessor):
+-                note_features['note_embedding'].append(self.corpus[note_idx]['note_embedding'])
++                note_features['note_embedding'].append(self.get_note_embedding(note_idx))
+@@ -769 +777 @@ class DCNTestDataProcessor(DCNTrainingDataProcessor):
+-                query_features['question_embedding'].append(item['question_embedding'])
++                query_features['question_embedding'].append(self.get_question_embedding(item))
+@@ -844,2 +852,2 @@ class CrossEncoderTestDataProcessor:
+-        self.corpus = load_dataset("THUIR/Qilin", 'notes')['train']
+-        data = load_dataset("THUIR/Qilin", self.test_data_key)['train']
++        self.corpus = load_qilin(self.data_path, 'notes')
++        data = load_qilin(self.data_path, self.test_data_key)
+@@ -935,2 +943,2 @@ class VLMCrossEncoderTrainingDataProcessor:
+-        self.corpus = load_dataset("THUIR/Qilin", 'notes')['train']
+-        self.dataset = load_dataset("THUIR/Qilin", self.train_data_key)['train']
++        self.corpus = load_qilin(self.data_path, 'notes')
++        self.dataset = load_qilin(self.data_path, self.train_data_key)
+@@ -944,3 +952,2 @@ class VLMCrossEncoderTrainingDataProcessor:
+-                image_path = os.path.join('/mnt/ali-sh-1/usr/lihaitao/process_0106', image_path[0])
+-                image = Image.open(image_path)
+-                image = image.resize((1024, 1024))
++                with Image.open(qilin_image_path(self.data_path, image_path[0])) as cover:
++                    image = cover.convert('RGB').resize((1024, 1024))
+@@ -955 +962,2 @@ class VLMCrossEncoderTrainingDataProcessor:
+-            'image': image
++            'image': image,
++            'cover_fallback': image is self.default_image,
+@@ -969,0 +978 @@ class VLMCrossEncoderTrainingDataProcessor:
++        pairs = []
+@@ -972,0 +982 @@ class VLMCrossEncoderTrainingDataProcessor:
++            request_id = item.get("search_idx", item.get("request_idx"))
+@@ -1002,0 +1013,2 @@ class VLMCrossEncoderTrainingDataProcessor:
++            pairs.append({"request_id": request_id, "note_id": positive_idx,
++                          "label": 1, "cover_fallback": note_content["cover_fallback"]})
+@@ -1024,0 +1037,2 @@ class VLMCrossEncoderTrainingDataProcessor:
++                pairs.append({"request_id": request_id, "note_id": note_idx,
++                              "label": 0, "cover_fallback": note_content["cover_fallback"]})
+@@ -1038 +1052 @@ class VLMCrossEncoderTrainingDataProcessor:
+-        return {"inputs": inputs, "labels": labels}
++        return {"inputs": inputs, "labels": labels, "pairs": pairs}
+@@ -1077,2 +1091,2 @@ class VLMCrossEncoderTestDataProcessor(VLMCrossEncoderTrainingDataProcessor):
+-        self.corpus = load_dataset("THUIR/Qilin", 'notes')['train']
+-        data = load_dataset("THUIR/Qilin", self.test_data_key)['train']
++        self.corpus = load_qilin(self.data_path, 'notes')
++        data = load_qilin(self.data_path, self.test_data_key)
+diff --git a/baselines/src/evaluator.py b/baselines/src/evaluator.py
+index 071f2af..94ffc97 100644
+--- a/baselines/src/evaluator.py
++++ b/baselines/src/evaluator.py
+@@ -582,0 +583 @@ class VLMCrossEncoderEvaluator:
++        self.mini_batch_size = kwargs.get("vlm_score_batch_size", 20)
+@@ -621,3 +621,0 @@ class VLMCrossEncoderEvaluator:
+-                # Set mini-batch size
+-                mini_batch_size = 20
+-                batch_size = len(note_idxs)
+@@ -625,4 +623,9 @@ class VLMCrossEncoderEvaluator:
+-                images_per_text = inputs['pixel_values'].size(0) // batch_size
+-
+-                # Process by mini-batch
+-                for i in range(0, batch_size, mini_batch_size):
++                # Qwen's pixel tensor concatenates patches from variable-size images.
++                patch_counts = batch['inputs']['image_grid_thw'].prod(dim=-1).tolist()
++                patch_offsets = [0]
++                for count in patch_counts:
++                    patch_offsets.append(patch_offsets[-1] + count)
++                if len(patch_counts) != len(note_idxs) or patch_offsets[-1] != inputs['pixel_values'].size(0):
++                    raise ValueError("Expected exactly one image per VLM candidate")
++                for start in range(0, len(note_idxs), self.mini_batch_size):
++                    end = min(start + self.mini_batch_size, len(note_idxs))
+@@ -630 +633 @@ class VLMCrossEncoderEvaluator:
+-                        k: v[i:i+mini_batch_size] for k,v in inputs.items() if k != 'pixel_values'
++                        key: value[start:end] for key, value in inputs.items() if key != 'pixel_values'
+@@ -632,5 +635,3 @@ class VLMCrossEncoderEvaluator:
+-                    mini_batch_inputs['pixel_values'] = inputs['pixel_values'][i*images_per_text:(i+mini_batch_size)*images_per_text]
+-                    mini_outputs = self.model(**mini_batch_inputs)
+-                    mini_scores = mini_outputs.squeeze(-1)
+-                    scores_list.append(mini_scores)
+-                
++                    mini_batch_inputs['pixel_values'] = inputs['pixel_values'][patch_offsets[start]:patch_offsets[end]]
++                    scores_list.append(self.model(**mini_batch_inputs).squeeze(-1))
++
+diff --git a/baselines/src/local_qilin.py b/baselines/src/local_qilin.py
+new file mode 100644
+index 0000000..0400cda
+--- /dev/null
++++ b/baselines/src/local_qilin.py
+@@ -0,0 +1,66 @@
++"""Local Parquet and DPR feature access for the Qilin baseline trainers."""
++
++import os
++from functools import lru_cache
++from pathlib import Path
++
++import numpy as np
++from datasets import load_dataset
++
++
++@lru_cache(maxsize=None)
++def load_qilin(root, split):
++    folder = Path(root).resolve() / split
++    files = [str(file) for file in sorted(folder.glob("*.parquet"))]
++    if not files:
++        raise FileNotFoundError(f"No Qilin Parquet files in {folder}")
++    data = load_dataset("parquet", data_files=files, split="train")
++    if split.endswith(("_train", "_test")):
++        data = data.add_column("_qilin_row", range(len(data)))
++    return data
++
++
++def qilin_image_path(root, relative_path):
++    return Path(root).resolve().parent / relative_path
++
++
++@lru_cache(maxsize=None)
++def _mmap_vector_table(folder, split):
++    return np.load(Path(folder) / f"{split}.npy", mmap_mode="r")
++
++
++def text_vector(split, index, text):
++    if "QILIN_DCN_FEATURES" in os.environ:
++        return _mmap_vector_table(os.environ["QILIN_DCN_FEATURES"], split)[index].copy()
++    # The two-update verification looks up vectors from its own trained DPR
++    # checkpoint. Production always supplies the immutable float32 tables.
++    return _smoke_vector(os.environ["QILIN_SMOKE_DPR"], split, int(index), text)
++
++
++@lru_cache(maxsize=32768)
++def _smoke_vector(checkpoint, split, index, text):
++    return encode_text(checkpoint, [text])[0]
++
++
++@lru_cache(maxsize=1)
++def _encoder(checkpoint):
++    import torch
++    from transformers import AutoModel, AutoTokenizer
++
++    tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)
++    model = AutoModel.from_pretrained(checkpoint, local_files_only=True).cuda().eval()
++    return tokenizer, model
++
++
++def encode_text(checkpoint, texts):
++    import torch
++    from utils import mean_token_pool
++
++    tokenizer, model = _encoder(checkpoint)
++    batch = tokenizer(
++        texts, max_length=256, padding=True, truncation=True, return_tensors="pt"
++    ).to("cuda")
++    with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
++        states = model(**batch).last_hidden_state.float()
++        vectors = mean_token_pool(states, batch["attention_mask"])
++    return vectors.cpu().numpy()
+diff --git a/baselines/src/model_factory.py b/baselines/src/model_factory.py
+index 344f7fc..55f398f 100644
+--- a/baselines/src/model_factory.py
++++ b/baselines/src/model_factory.py
+@@ -6 +6,2 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, AutoModel, AutoPro
+-from transformers import AutoConfig
++from transformers import AutoConfig, BitsAndBytesConfig
++from vlm_diagnostics import require_finite
+@@ -349,0 +351,7 @@ class VLMCrossEncoderModel(torch.nn.Module):
++        self.stable_fp32 = self.model_config.get("stable_fp32", False)
++        load_options = {"load_in_4bit": self.model_config["load_in_4bit"]}
++        if self.stable_fp32 and load_options["load_in_4bit"]:
++            load_options = {"quantization_config": BitsAndBytesConfig(
++                load_in_4bit=True, bnb_4bit_compute_dtype=torch.float32,
++                bnb_4bit_quant_type="fp4",
++            )}
+@@ -351 +359 @@ class VLMCrossEncoderModel(torch.nn.Module):
+-            self.model_config['model_name_or_path'],
++            self.model_config["model_name_or_path"],
+@@ -353 +361,3 @@ class VLMCrossEncoderModel(torch.nn.Module):
+-            load_in_4bit=self.model_config['load_in_4bit']
++            dtype=torch.float32 if self.stable_fp32 else torch.float16,
++            device_map={"": torch.cuda.current_device()},
++            **load_options,
+@@ -354,0 +365,2 @@ class VLMCrossEncoderModel(torch.nn.Module):
++        if self.stable_fp32:
++            self.model.model.visual.register_forward_hook(self._check_vision)
+@@ -361 +373 @@ class VLMCrossEncoderModel(torch.nn.Module):
+-        self.classifier = torch.nn.Linear(self.model.config.hidden_size, 1)
++        self.classifier = torch.nn.Linear(self.model.config.get_text_config().hidden_size, 1)
+@@ -364 +376 @@ class VLMCrossEncoderModel(torch.nn.Module):
+-        if os.path.exists(classifier_path):
++        if os.path.exists(classifier_path) and not self.model_config.get('resume_from_training_state'):
+@@ -370 +382,2 @@ class VLMCrossEncoderModel(torch.nn.Module):
+-        if os.path.exists(os.path.join(self.model_config['lora_checkpoint_dir'], 'adapter_config.json')):
++        if (not self.model_config.get('resume_from_training_state')
++                and os.path.exists(os.path.join(self.model_config['lora_checkpoint_dir'], 'adapter_config.json'))):
+@@ -384,0 +398,8 @@ class VLMCrossEncoderModel(torch.nn.Module):
++    @staticmethod
++    def _check_vision(module, args, output):
++        if isinstance(output, torch.Tensor):
++            value = output
++        else:
++            value = output.pooler_output if output.pooler_output is not None else output.last_hidden_state
++        require_finite("vision_output", value)
++
+@@ -385,0 +407,2 @@ class VLMCrossEncoderModel(torch.nn.Module):
++        if self.stable_fp32:
++            require_finite("pixel_values", inputs["pixel_values"])
+@@ -388,0 +412,3 @@ class VLMCrossEncoderModel(torch.nn.Module):
++        if self.stable_fp32:
++            require_finite("text_hidden_state", hidden_states)
++            hidden_states = hidden_states.float()
+diff --git a/baselines/src/trainer.py b/baselines/src/trainer.py
+index 92044f0..81b214f 100644
+--- a/baselines/src/trainer.py
++++ b/baselines/src/trainer.py
+@@ -0,0 +1 @@
++from vlm_diagnostics import require_finite
+@@ -10 +10,0 @@ import torch_optimizer as optim
+-from deepspeed.ops.adam import DeepSpeedCPUAdam, FusedAdam
+@@ -21 +21,6 @@ from model_factory import *
+-optimizer_class = {"AdamW": FusedAdam, "Lamb": optim.Lamb, "DeepSpeedCPUAdam": DeepSpeedCPUAdam}
++def deepspeed_cpu_adam(*args, **kwargs):
++    from deepspeed.ops.adam import DeepSpeedCPUAdam
++    return DeepSpeedCPUAdam(*args, **kwargs)
++
++
++optimizer_class = {"AdamW": torch.optim.AdamW, "Lamb": optim.Lamb, "DeepSpeedCPUAdam": deepspeed_cpu_adam}
+@@ -77,2 +82,2 @@ class BaseTrainer:
+-        params = [(k, v) for k, v in self.model.model.named_parameters() if v.requires_grad]
+-        params = {'params': [v for k, v in params]}
++        module = self.model if isinstance(self.model, torch.nn.Module) else self.model.model
++        params = {'params': [value for value in module.parameters() if value.requires_grad]}
+@@ -340,0 +346 @@ class DenseRetrievalTrainer(BaseTrainer):
++        self.model.tokenizer.save_pretrained(save_paths['lora'])
+@@ -475,3 +481,4 @@ class DCNTrainer(BaseTrainer):
+-        model_path = os.path.join(self.config['model']['model_name_or_path'], 'dcn_model.pt')
+-        print(f'loading model from {model_path}')
+-        self.model.load_model(model_path)
++        model_path = os.path.join(self.config['model']['model_name_or_path'] or '', 'dcn_model.pt')
++        if self.config['model']['model_name_or_path']:
++            print(f'loading model from {model_path}')
++            self.model.load_model(model_path)
+@@ -1003 +1010,3 @@ class VLMCrossEncoderTrainer(BaseTrainer):
+-        loss = loss_fn(logits.view(-1), labels.view(-1))
++        require_finite("logits", logits)
++        loss = loss_fn(logits.float().view(-1), labels.float().view(-1))
++        require_finite("loss", loss)
+@@ -1006 +1015,3 @@ class VLMCrossEncoderTrainer(BaseTrainer):
+-        
++        if self.accelerator.mixed_precision != "fp16":
++            gradients = [p.grad for p in self.model.parameters() if p.grad is not None]
++            require_finite("gradient_norm", torch.nn.utils.get_total_norm(gradients))
+@@ -1008 +1019,2 @@ class VLMCrossEncoderTrainer(BaseTrainer):
+-        self.scheduler.step()
++        if not self.accelerator.optimizer_step_was_skipped:
++            self.scheduler.step()
+diff --git a/baselines/src/vlm_diagnostics.py b/baselines/src/vlm_diagnostics.py
+new file mode 100644
+index 0000000..29ffc33
+--- /dev/null
++++ b/baselines/src/vlm_diagnostics.py
+@@ -0,0 +1,24 @@
++"""Small diagnostics for non-finite values in VLM training."""
++
++import torch
++
++
++class NonFiniteVLM(RuntimeError):
++    def __init__(self, stage, value):
++        flat = value.detach().flatten()
++        bad = (~torch.isfinite(flat)).nonzero().flatten()
++        self.details = {
++            "stage": stage,
++            "dtype": str(value.dtype),
++            "shape": list(value.shape),
++            "first_bad_offset": int(bad[0]),
++            "first_bad": str(flat[bad[0]].item()),
++            "nan_count": int(torch.isnan(flat).sum()),
++            "inf_count": int(torch.isinf(flat).sum()),
++        }
++        super().__init__(f"Non-finite VLM {stage}: {self.details}")
++
++
++def require_finite(stage, value):
++    if not torch.isfinite(value.detach()).all().item():
++        raise NonFiniteVLM(stage, value)

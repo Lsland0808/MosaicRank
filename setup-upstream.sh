@@ -11,4 +11,5 @@ git clone --no-checkout "${1:-https://github.com/RED-Search/Qilin.git}" "$tmp/so
 git -C "$tmp/source" checkout "$rev" -- baselines/src baselines/config datasets
 git -C "$tmp/source" apply --unidiff-zero "$PWD/upstream.patch"
 cp -R "$tmp/source"/baselines/{src,config} baselines/
+cp adapters/*.py baselines/src/
 cp -R "$tmp/source/datasets" .

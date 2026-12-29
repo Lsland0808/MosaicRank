@@ -1,0 +1,11 @@
+-r requirements.txt
+datasets>=3,<4
+scikit-learn
+joblib
+torch_optimizer
+editdistance
+rank_bm25
+jieba
+tensorboard
+bitsandbytes
+qwen-vl-utils

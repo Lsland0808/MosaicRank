@@ -8,9 +8,9 @@ runs=${QILIN_RUN_ROOT:-$QR/runs/qilin-234}
 data=${QILIN_DATASETS:-$QR/data/qilin/datasets}
 models=${QILIN_MODELS:-$QR/models/qilin-official}
 python=${QILIN_PYTHON:-python}
-run_id=${1:?Usage: bash repro/queue.sh RUN_ID [all|smoke|full|recovery|dcn-only|vlm-only|vlm-check]}
+run_id=${1:?Usage: bash repro/queue.sh RUN_ID [all|smoke|full|cross-only|recovery|dcn-only|vlm-only|vlm-check]}
 mode=${2:-all}
-case $mode in all|smoke|full|recovery|dcn-only|vlm-only|vlm-check) ;; *) exit 2 ;; esac
+case $mode in all|smoke|full|cross-only|recovery|dcn-only|vlm-only|vlm-check) ;; *) exit 2 ;; esac
 [[ $run_id =~ ^[a-zA-Z0-9_-]+$ ]]
 work=$runs/$run_id
 mkdir -p "$work" "$runs/cache"
@@ -29,11 +29,6 @@ printf '%s START run=%s mode=%s git=%s GPU=%s\n' "$(date -Iseconds)" "$run_id" "
 
 "$python" -c 'import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))'
 
-case $mode in
-    dcn-only) needed_models=(bert-base-chinese) ;;
-    vlm-only|vlm-check) needed_models=(Qwen2-VL-7B-Instruct) ;;
-    *) needed_models=(bert-base-chinese Qwen2-VL-7B-Instruct) ;;
-esac
 wait_weights() {
     [[ -s "$models/$1/config.json" ]] || { echo "Missing model: $models/$1" >&2; return 1; }
 }
@@ -155,6 +150,13 @@ recover_vlm() {
 }
 
 case $mode in
+cross-only)
+    wait_weights bert-base-chinese
+    for scene in search recommendation; do
+        train "cross-$scene" "$scene" cross
+    done
+    exit 0
+    ;;
 recovery|dcn-only|vlm-only|vlm-check)
     failed=0
     if [[ $mode == recovery || $mode == dcn-only ]]; then

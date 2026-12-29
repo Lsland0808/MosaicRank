@@ -68,6 +68,6 @@ def fetch(name):
 
 
 if __name__ == "__main__":
-    MODEL.mkdir(exist_ok=True)
+    MODEL.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(5) as pool:
         list(pool.map(fetch, FILES))

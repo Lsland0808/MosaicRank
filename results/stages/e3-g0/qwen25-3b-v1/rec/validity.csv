@@ -1,0 +1,5 @@
+mode,requests,eligible,attempted,raw_valid,raw_valid_rate,final_valid_rate,fallback_rate,duplicate_rate,out_of_range_rate,incomplete_rate,timeout_rate,budget_rate,oom_rate
+main,11115,11112,11112,11112,1.0,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+no_rank,500,500,500,500,1.0,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+permute,500,500,500,500,1.0,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+free,200,200,200,165,0.825,1,0.175,0.01,0.005,0.02,0.0,0.0,0.0

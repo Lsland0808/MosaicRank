@@ -9,8 +9,4 @@ exec 9>"$out/queue.lock"
 flock -n 9 || exit 1
 export CUDA_VISIBLE_DEVICES=${QR_GPU:-1} OMP_NUM_THREADS=4 PYTHONDONTWRITEBYTECODE=1 TOKENIZERS_PARALLELISM=false HF_HUB_OFFLINE=1 PYTHONHASHSEED=2026
 py=python
-while tmux has-session -t '=project1-e3-g0-weights' 2>/dev/null; do
-  echo '{"stage":"waiting_weight_download"}' > "$out/status.json"
-  sleep 10
-done
 exec "$py" -u queue_g0.py

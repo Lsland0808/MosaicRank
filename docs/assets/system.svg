@@ -1,1 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="350" viewBox="0 0 1000 350" font-family="Arial,sans-serif"><rect width="1000" height="350" rx="20" fill="#0c1c34"/><text x="27" y="40" font-size="16" fill="#5eead4" font-weight="700">01   INPUTS</text><text x="234" y="41" font-size="22" fill="#5eead4" font-weight="500">→</text><rect x="27" y="64" width="201" height="74" rx="10" fill="#192f4b"/><text x="40" y="94" font-size="17" fill="white" font-weight="700">Exposure pages</text><text x="40" y="119" font-size="15" fill="#bbcee7" font-weight="500">Search + Rec</text><rect x="27" y="153" width="201" height="74" rx="10" fill="#192f4b"/><text x="40" y="183" font-size="17" fill="white" font-weight="700">Cover images</text><text x="40" y="208" font-size="15" fill="#bbcee7" font-weight="500">Qwen2-VL-7B</text><rect x="27" y="242" width="201" height="74" rx="10" fill="#192f4b"/><text x="40" y="272" font-size="17" fill="white" font-weight="700">User history</text><text x="40" y="297" font-size="15" fill="#bbcee7" font-weight="500">Past events only</text><text x="275" y="40" font-size="16" fill="#92baff" font-weight="700">02   FEATURES</text><text x="482" y="41" font-size="22" fill="#5eead4" font-weight="500">→</text><rect x="275" y="64" width="201" height="74" rx="10" fill="#192f4b"/><text x="288" y="94" font-size="17" fill="white" font-weight="700">Rolling scores</text><text x="288" y="119" font-size="15" fill="#bbcee7" font-weight="500">Cross-Encoder / DPR</text><rect x="275" y="153" width="201" height="74" rx="10" fill="#192f4b"/><text x="288" y="183" font-size="17" fill="white" font-weight="700">Visual gating</text><text x="288" y="208" font-size="15" fill="#bbcee7" font-weight="500">Mask missing covers</text><rect x="275" y="242" width="201" height="74" rx="10" fill="#192f4b"/><text x="288" y="272" font-size="17" fill="white" font-weight="700">History encoding</text><text x="288" y="297" font-size="15" fill="#bbcee7" font-weight="500">Candidate attention</text><text x="523" y="40" font-size="16" fill="#5eead4" font-weight="700">03   RERANKERS</text><text x="730" y="41" font-size="22" fill="#5eead4" font-weight="500">→</text><rect x="523" y="64" width="201" height="74" rx="10" fill="#192f4b"/><text x="536" y="94" font-size="17" fill="white" font-weight="700">MT + Tree</text><text x="536" y="119" font-size="15" fill="#bbcee7" font-weight="500">Rank fusion</text><rect x="523" y="153" width="201" height="74" rx="10" fill="#192f4b"/><text x="536" y="183" font-size="17" fill="white" font-weight="700">B4</text><text x="536" y="208" font-size="15" fill="#bbcee7" font-weight="500">Personalized list</text><rect x="523" y="242" width="201" height="74" rx="10" fill="#192f4b"/><text x="536" y="272" font-size="17" fill="white" font-weight="700">Qwen2.5-3B</text><text x="536" y="297" font-size="15" fill="#bbcee7" font-weight="500">Prefix constraints</text><text x="771" y="40" font-size="16" fill="#92baff" font-weight="700">04   EVALUATION</text><rect x="771" y="64" width="201" height="74" rx="10" fill="#192f4b"/><text x="784" y="94" font-size="17" fill="white" font-weight="700">Ranking quality</text><text x="784" y="119" font-size="15" fill="#bbcee7" font-weight="500">NDCG / MRR / MAP</text><rect x="771" y="153" width="201" height="74" rx="10" fill="#192f4b"/><text x="784" y="183" font-size="17" fill="white" font-weight="700">Robustness</text><text x="784" y="208" font-size="15" fill="#bbcee7" font-weight="500">Slices / tie policies</text><rect x="771" y="242" width="201" height="74" rx="10" fill="#192f4b"/><text x="784" y="272" font-size="17" fill="white" font-weight="700">Serving cost</text><text x="784" y="297" font-size="15" fill="#bbcee7" font-weight="500">P95 / parameters</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="308" viewBox="0 0 1040 308" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" role="img">
+  <title>MosaicRank 整页重排流程</title>
+  <rect width="1040" height="308" rx="18" fill="#0c1c34"/>
+  <text x="26" y="40" font-size="19" font-weight="700" fill="#5eead4">01</text>
+  <text x="63" y="41" font-size="21" font-weight="700" fill="white">请求与候选</text>
+  <text x="224" y="43" font-size="26" font-weight="500" fill="#5eead4">→</text>
+  <rect x="22" y="60" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="36" y="87" font-size="20" font-weight="700" fill="#5eead4">整页曝光笔记</text>
+  <text x="36" y="113" font-size="18" font-weight="500" fill="#c1d3eb">搜索或推荐</text>
+  <rect x="22" y="137" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="36" y="164" font-size="20" font-weight="700" fill="#5eead4">文本与封面</text>
+  <text x="36" y="190" font-size="18" font-weight="500" fill="#c1d3eb">保留缺图标记</text>
+  <rect x="22" y="214" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="36" y="241" font-size="20" font-weight="700" fill="#5eead4">用户点击历史</text>
+  <text x="36" y="267" font-size="18" font-weight="500" fill="#c1d3eb">只读取请求前记录</text>
+  <text x="280" y="40" font-size="19" font-weight="700" fill="#9cc2ff">02</text>
+  <text x="317" y="41" font-size="21" font-weight="700" fill="white">特征处理</text>
+  <text x="478" y="43" font-size="26" font-weight="500" fill="#9cc2ff">→</text>
+  <rect x="276" y="60" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="290" y="87" font-size="20" font-weight="700" fill="#9cc2ff">滚动初排</text>
+  <text x="290" y="113" font-size="18" font-weight="500" fill="#c1d3eb">Cross-Encoder</text>
+  <rect x="276" y="137" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="290" y="164" font-size="20" font-weight="700" fill="#9cc2ff">封面编码</text>
+  <text x="290" y="190" font-size="18" font-weight="500" fill="#c1d3eb">Qwen2-VL-7B</text>
+  <rect x="276" y="214" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="290" y="241" font-size="20" font-weight="700" fill="#9cc2ff">历史表示</text>
+  <text x="290" y="267" font-size="18" font-weight="500" fill="#c1d3eb">最多 10 条点击</text>
+  <text x="534" y="40" font-size="19" font-weight="700" fill="#5eead4">03</text>
+  <text x="571" y="41" font-size="21" font-weight="700" fill="white">重排方案</text>
+  <text x="732" y="43" font-size="26" font-weight="500" fill="#5eead4">→</text>
+  <rect x="530" y="60" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="544" y="87" font-size="20" font-weight="700" fill="#5eead4">页内重排</text>
+  <text x="544" y="113" font-size="18" font-weight="500" fill="#c1d3eb">多目标监督与名次融合</text>
+  <rect x="530" y="137" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="544" y="164" font-size="20" font-weight="700" fill="#5eead4">个性化重排</text>
+  <text x="544" y="190" font-size="18" font-weight="500" fill="#c1d3eb">历史视觉门控注意力</text>
+  <rect x="530" y="214" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="544" y="241" font-size="20" font-weight="700" fill="#5eead4">生成式重排</text>
+  <text x="544" y="267" font-size="18" font-weight="500" fill="#c1d3eb">Qwen2.5-3B 约束解码</text>
+  <text x="788" y="40" font-size="19" font-weight="700" fill="#9cc2ff">04</text>
+  <text x="825" y="41" font-size="21" font-weight="700" fill="white">离线评测</text>
+  <rect x="784" y="60" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="798" y="87" font-size="20" font-weight="700" fill="#9cc2ff">前十位质量</text>
+  <text x="798" y="113" font-size="18" font-weight="500" fill="#c1d3eb">NDCG · MRR · MAP</text>
+  <rect x="784" y="137" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="798" y="164" font-size="20" font-weight="700" fill="#9cc2ff">稳健性</text>
+  <text x="798" y="190" font-size="18" font-weight="500" fill="#c1d3eb">缺图与同分敏感性</text>
+  <rect x="784" y="214" width="232" height="68" rx="9" fill="#192f4b"/>
+  <text x="798" y="241" font-size="20" font-weight="700" fill="#9cc2ff">部署成本</text>
+  <text x="798" y="267" font-size="18" font-weight="500" fill="#c1d3eb">单页延迟与参数量</text>
+</svg>

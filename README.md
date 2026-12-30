@@ -1,4 +1,6 @@
-<h1 align="center">QilinRank · 多模态社区搜推整页重排</h1>
+<h1 align="center">MosaicRank｜多模态社区搜推整页重排优化</h1>
+
+<p align="center"><i>MosaicRank: Multimodal Slate Reranking for Search and Recommendation</i></p>
 
 <p align="center"><b>搜索与推荐 · 多目标学习 · 历史视觉注意力 · 约束解码</b></p>
 

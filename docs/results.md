@@ -1,4 +1,6 @@
-# QilinRank 多模态社区搜推整页重排优化
+# MosaicRank｜多模态社区搜推整页重排优化
+
+> MosaicRank: Multimodal Slate Reranking for Search and Recommendation
 
 - **模型与实验阶段**：
   - **自研与内部对照**：`Base` = 统一上游初排基线（滚动 Cross-Encoder）；`Tree` = LightGBM LambdaMART；`MLP` = 逐候选 MLP + ListNet；`Attention` = 页内 Self-Attention；`MT` = 多目标辅助监督（点击 + 互动 + 停留，推理仅用点击分）；`MT-fused` = `MT` + 推理辅助分数融合；`RRF` = `Tree` 与 `MT` 名次融合（Reciprocal Rank Fusion）；`B1` = 历史视觉均值聚合；`B4` = 候选查询历史视觉门控注意力。
